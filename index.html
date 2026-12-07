@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BMI Calculator</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #fdf8e1; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .calculator-container {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h2 {
+            margin-top: 0;
+        }
+        .form-group { 
+            margin-bottom: 15px; 
+            text-align: left;
+        }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        select, input { padding: 8px; width: 220px; box-sizing: border-box; }
+        button { 
+            padding: 10px 15px; 
+            width: 100%;
+            background-color: #007BFF; 
+            color: white; 
+            border: none; 
+            border-radius: 5px;
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        button:hover { background-color: #0056b3; }
+
+        /* Styles for the result area below the button */
+        #result-section {
+            margin-top: 20px;
+            display: none; /* Hidden until Calculate is clicked */
+        }
+        #output-text {
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        #category-image {
+            max-width: 250px;
+            max-height: 250px;
+            border-radius: 8px;
+            display: none;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h2>BMI Calculator</h2>
+        
+        <form id="bmi-form">
+            <div class="form-group">
+                <label for="unit">Unit system</label>
+                <select id="unit" name="unit">
+                    <option value="metric">Metric (kg, m)</option>
+                    <option value="imperial">Imperial (lb, in)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="weight">Weight</label>
+                <input type="text" id="weight" name="weight" required placeholder="e.g. 70 or 154">
+            </div>
+
+            <div class="form-group">
+                <label for="height">Height</label>
+                <input type="text" id="height" name="height" required placeholder="e.g. 1.75 or 69">
+            </div>
+
+            <button type="submit">Calculate</button>
+        </form>
+
+        <!-- Result text and image appear here dynamically -->
+        <div id="result-section">
+            <p id="output-text"></p>
+            <img id="category-image" alt="BMI Category Illustration">
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('bmi-form').addEventListener('submit', function(event) {
+            // 1. Stop the browser from leaving the page
+            event.preventDefault();
+
+            // 2. Grab the user's inputs
+            const unit = document.getElementById('unit').value;
+            const weight = document.getElementById('weight').value;
+            const height = document.getElementById('height').value;
+
+            const resultSection = document.getElementById('result-section');
+            const textEl = document.getElementById('output-text');
+            const imgEl = document.getElementById('category-image');
+
+            resultSection.style.display = 'block';
+            textEl.style.color = '#000000';
+            textEl.textContent = 'Calculating...';
+            imgEl.style.display = 'none';
+
+            // 3. Call your Python backend (/calculate) in the background
+            const query = new URLSearchParams({ unit, weight, height }).toString();
+            
+            fetch(`/calculate?${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    textEl.textContent = data.output;
+
+                    // 4. Show the matching image based on the C program's output category
+                    if (data.ok) {
+                        const text = data.output.toLowerCase();
+                        if (text.includes('underweight')) {
+                            imgEl.src = 'underweight.jpeg';
+                        } else if (text.includes('normal')) {
+                            imgEl.src = 'normal.jpg';
+                        } else if (text.includes('overweight')) {
+                            imgEl.src = 'overweight.jpeg';
+                        } else if (text.includes('obese')) {
+                            imgEl.src = 'obese.jpg';
+                        }
+                        imgEl.style.display = 'block';
+                    } else {
+                        textEl.style.color = 'red';
+                    }
+                })
+                .catch(() => {
+                    textEl.style.color = 'red';
+                    textEl.textContent = 'Error connecting to server.';
+                });
+        });
+    </script>
+
+</body>
+</html>
