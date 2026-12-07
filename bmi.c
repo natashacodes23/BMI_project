@@ -5,7 +5,7 @@
 
 int main(int argc, char *argv[]) 
 {
-    // Ensure the user provided exactly weight, height, and unit system
+    //Make sure the user has provided the correct number of arguments
     if (argc != 4) 
     {
         fprintf(stderr, "Please input the full command: ./bmi <weight> <height> <metric|imperial>\n");
@@ -17,16 +17,17 @@ int main(int argc, char *argv[])
     double height = strtod(argv[2], &end2);
     char *unit_str = argv[3];
 
-    // Validate that inputs are actual numbers
+    //Validate that inputs are actual numbers
     if (end1 == argv[1] || *end1 != '\0' || !isfinite(weight) ||
-        end2 == argv[2] || *end2 != '\0' || !isfinite(height)) {
-        fprintf(stderr, "Error! weight and height must be valid numbers.\n");
+        end2 == argv[2] || *end2 != '\0' || !isfinite(height)) 
+    {
+        fprintf(stderr, "Error! weight and height must be valid numbers\n");
         return 1;
     }
 
     int is_imperial = 0;
 
-    // Check and configure based on the chosen unit system option
+    //Check if the unit is either "metric" or "imperial"
     if (strcmp(unit_str, "metric") == 0) 
     {
         is_imperial = 0;
@@ -41,18 +42,18 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // Validate that weight and height are greater than zero
+    //Chceck if weight and height are greater than zero
     if (weight <= 0 || height <= 0) 
     {
         fprintf(stderr, "Error! weight and height must be greater than zero.\n");
         return 2;
     }
 
-    // Calculate BMI (factor 703 used for imperial units: lb / in^2)
+    //Calculate BMI based on the unit system
     double bmi = is_imperial ? (703.0 * weight / (height * height)) 
                              : (weight / (height * height));
 
-    // Determine WHO category
+    //Checking to see what category the living thing falls into based on their BMI
     const char *category;
     if (bmi < 18.5)
     {
@@ -68,10 +69,10 @@ int main(int argc, char *argv[])
     } 
     else 
     {
-        category = "You're obese, consider a healthier diet?";
+        category = "You're obese, consider going on TLC my900lbs life";
     }
 
-    // Print final results using the actual input values
+    //Printing the final result based on the unit system
     if (is_imperial) {
         printf("%g lb, %g in: BMI = %.2f (%s)\n", weight, height, bmi, category);
     } else {

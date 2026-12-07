@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Small web server for the BMI calculator.
 
 Serves index.html (plus the category images) and exposes
