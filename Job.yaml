@@ -1,0 +1,35 @@
+# This Job is SUPPOSED to pass: correct inputs.
+
+apiVersion: batch/v1
+# The type of object: a Job runs a task once, then stops
+kind: Job
+metadata:
+  # The name you use in commands, e.g. kubectl logs job/bmi-job
+  name:  bmi-job
+  # Labels are tags for finding and grouping objects (kubectl get jobs -l app=bmi)
+  labels:
+    app: bmi
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        # Run as user ID 65534 ("nobody"), matching USER in the Dockerfile
+        runAsUser: 65534
+      containers:
+      - name: bmi-application
+        # The image to run (the one loaded with: minikube image load bmi:1.0)
+        image: bmi:1.0
+        imagePullPolicy: IfNotPresent
+        # Arguments passed to /bmi (the ENTRYPOINT): weight, height, unit
+        # Expected output: 70 kg, 1.75 m: BMI = 22.86 (You're normal, keep it up!)
+        args: ["70", "1.75", "metric"]
+        resources:
+          limits:
+            memory: "64Mi"
+            cpu: "250m"
+          requests:
+            memory: "16Mi"
+            cpu: "50m"
