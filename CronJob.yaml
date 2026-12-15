@@ -1,0 +1,31 @@
+# This CronJob runs the bmi application every 5 minutes, passing in weight, height, and unit as arguments.
+
+apiVersion: batch/v1
+# The type of object: a CronJob runs a task on a schedule then stops
+kind: CronJob
+metadata:
+  name: bmi-cron
+  labels:
+    app: bmi
+spec:
+
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  # The blueprint for each Job the CronJob creates
+  jobTemplate:
+    spec:
+      # No retries after a failure
+      backoffLimit: 0
+      template:
+        spec:
+          # Never restart the container. When it exits, the Pod is done
+          restartPolicy: Never
+          containers:
+          - name: bmi-application
+            # The image to run (the one loaded with: minikube image load bmi:1.0)
+            image: bmi:1.0
+            imagePullPolicy: IfNotPresent
+            # Arguments passed to /bmi (the ENTRYPOINT): weight, height, unit
+            # Expected output: 70 kg, 1.75 m: BMI = 22.86 (You're normal, keep it up!)
+            args: ["70", "1.75", "metric"]
