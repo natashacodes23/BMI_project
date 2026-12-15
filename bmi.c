@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
     } 
     else 
     {
-        category = "You're obese, consider going on TLC my900lbs life";
+        category = "You're obese, consider a healthier diet?";
     }
 
     //Printing the final result based on the unit system
